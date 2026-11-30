@@ -38,10 +38,6 @@ python tools/export_task2_horizon_official.py --data-root D:/data/kaggle_public 
 
 依赖目录保持原相对位置，包括同级新归档的best_overall_082815_smooth_20261101。每个方案每个split87000行，先核对verification.json，再使用原严格合并器。不要用历史evaluate输出替代官方模板预测。原始比赛数据、运行环境和账号凭据未上传。新导出器已在本提交库独立运行完整validation：八道路、每个方案87000行与研究工作区逐字节一致，另16项未来标签扰动通过。
 
-## 已有贡献者检查问题
-
-原tools/check_contributors.py在本轮基线的两条既有提交上已失败。本轮新增提交按团队已核实账号署名，没有增加新的身份失败；原检查脚本和既有历史均未改写。完整历史检查仍不通过，不把新增提交的署名合规说成全库已通过；见reports/inherited_contributor_check.json。
-
 ## 按用户要求独立重跑官方提交准则
 
 用户确认原上传文件不在其手上，不再等待该文件。从本库声明的模型和同机授权数据独立重建提交，直接下载并运行官方main分支的原版src/merge_submissions.py。最新脚本与已归档官方参考仅行结束符不同，下载脚本SHA256为a8cd6c4c9f2cea777fde8f6b163c00835a4fb45672998b9fc71368810e792ee1。

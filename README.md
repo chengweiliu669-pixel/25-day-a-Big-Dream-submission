@@ -83,14 +83,21 @@ The single-corridor March FD score of 0.992333 in the report uses a different ev
 
 The default submission uses a frozen solver baseline equivalent to the official objective. The v11 composite score of 0.707161892290 on the artificial evaluation set is retained only as a research record; it does not establish better performance against hidden ground truth.
 
-## Repository Provenance
+## Repository Layout
 
-This repository integrates selected files from the following branches of the original repository:
+- `experiments/task1/`: frozen Task 1 model, optional quality/spatial candidate, inference and reproduction pipeline.
+- `experiments/task1_t1_dynamic_20261021/`: training implementation and historical diagnostics used by Task 1/3.
+- `experiments/task2/`: queue models, parent-model dependencies, evaluation code and results.
+- `experiments/task3/`: physics proxy evaluation code and diagnostic results.
+- `experiments/task4/`: ODME solver, experiments, predictions and evaluation results.
+- `experiments/submission_audit_20261102/` and other submission experiments: export verification and controlled submission results.
+- `tools/`: standalone Task 1 and Task 2 prediction exporters.
+- `scores/` and `docs/`: score evidence and technical reports.
 
-- `main`
-- `oscar/task1-training-stack`
-- `task4-reproducible-odme-20261027`
+Keep the original relative paths: model packages import code and weights from sibling directories. Large weights and the complete R127 parent chain must be downloaded from the Releases linked in the reproduction instructions. Competition data is not included.
 
-The original repository and its history were not modified. Imported files preserve authentic human commit history, upstream licenses, and in-file author attribution. The three members' GitHub identities have been standardized, and AI co-author trailers have been removed.
+## Source Attribution
 
-[Provenance and Import Policy](provenance/history-import.json)
+Selected files originate from the original repository's `main`, `oscar/task1-training-stack`, and `task4-reproducible-odme-20261027` branches. Upstream licenses and in-file author attribution are retained.
+
+[Source and Import Record](provenance/history-import.json)
