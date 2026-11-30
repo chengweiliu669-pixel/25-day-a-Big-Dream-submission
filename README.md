@@ -1,31 +1,96 @@
-25-day-a-Big-Dream · 比赛代码与复现资料
-团队：OscarZH2005030 · JaydenWang9 · chengweiliu669-pixel
+# 25-day-a-Big-Dream
 
-本仓库汇总了四个任务的模型代码、成绩记录、复现说明和提交工具，内容来自原仓库的 main、oscar/task1-training-stack 和 task4-reproducible-odme-20261027 分支。
+This repository brings together model code, score records, reproduction instructions, and submission tools for the competition's four tasks.
 
-整理过程中未修改原仓库及其历史。导入文件保留原有的人类提交记录、许可证和作者归属，统一了三位成员的 GitHub 身份，并移除了 AI 共同作者尾注。具体来源见[导入记录](provenance/history-import.json)。
-当前成绩
-以下均为本地评估结果，不代表 Kaggle 隐藏测试成绩或比赛总分。不同任务、数据范围和评估口径的成绩不能直接比较。
-任务	可核实的成绩	评估范围与说明
-Task 1	S_state = 0.943117149015	55天、十个道路方向，共6,636,705个目标。在原0.9428模型基础上加入质量与真实邻居时序修正；新模型需显式指定 --bundle，默认仍使用原模型。
-Task 2	代理 Overall IoU = 0.827225403	二月367个窗口；采用 early_full Onset 和六时距残差 Ongoing。两部分得分分别为0.776032314和0.878418492。
-Task 3	暂无完整官方 S_physics	直接评估 Task 1 的状态输出。历史诊断中，LightGBM 的 FD 代理最高，为0.990807391；A_dynamic_fixed 的 LWR 代理最高，为0.101851360。两项来自不同模型，不能合并为同一模型的成绩。
-Task 4	S_link = 0.999939410001	在 validation 公开合成计数上评估。private 公开计数对应得分为0.999923233550。S_link 仅占 Task 4 总分的25%。
+Team: [OscarZH2005030](https://github.com/OscarZH2005030) · [JaydenWang9](https://github.com/JaydenWang9) · [chengweiliu669-pixel](https://github.com/chengweiliu669-pixel)
 
+## Current Scores
 
-Task 1 留出集和 Task 2 二月数据已多次用于模型开发。Task 1 的新旧两套模型均未获得完整物理分，历史 FD/LWR 结果也不代表它们的物理表现。Task 4 的 S_od、S_dev 和 S_attr 真值未公开，因此无法在本地核实完整得分。
+> All results below are from local evaluations. They do not represent Kaggle hidden-test scores or the overall competition score. Results from different data ranges or evaluation protocols are not directly comparable.
 
-[完整分数表 CSV](scores/best-scores.csv) · [JSON](scores/best-scores.json) · [提交步骤](SUBMISSION.md)
-11月2日更新
-Task 1 新增本地候选模型。 在相同55天、十个道路方向的评估中，S_state 从0.942828632提升至0.943117149，十个方向均有改善，按日增益区间为正，积累量变化 MAE 代理指标下降2.02%。这次更新未获得新的官方总分或物理分，也未上传 Kaggle。原默认模型、Task 2 和最佳 Onset 模型均保持不变。
+| Task | Verifiable Score | Notes |
+| --- | ---: | --- |
+| Task 1 | **S_state = 0.943117149015** | Evaluated over 55 days and ten road directions, covering 6,636,705 targets. Adds quality-based and actual-neighbor temporal corrections with two seeds to the original 0.9428 model. The new model requires an explicit `--bundle` argument; the original model remains the default. |
+| Task 2 | **Proxy Overall IoU = 0.827225403** | Evaluated on 367 February windows, using early_full Onset and six-horizon residual Ongoing. Onset: 0.776032314; Ongoing: 0.878418492. |
+| Task 3 | **No complete official S_physics available** | Evaluated using Task 1 state outputs. In historical diagnostics, LightGBM achieved the highest FD proxy of 0.990807391, while A_dynamic_fixed achieved the highest LWR proxy of 0.101851360. These results come from different models and cannot be combined. |
+| Task 4 | **S_link = 0.999939410001** | Based on publicly available synthetic counts for validation. The score calculated from publicly available private-split counts is 0.999923233550. S_link accounts for only 25% of the total Task 4 score. |
 
-[权重、独立推理入口与验收结果](experiments/task1/best_quality_spatial_094312_20261102/README.md)
+Evaluation scope:
 
-完成0.81总分审计与提交对照。 本轮补齐了 Task 2 官方模板导出器，并完成四组实际训练和单任务对照，但未找到通过验收的替换模型，因此保留原模型及默认配置。完整6,980,503行提交文件可在报告中下载。
+- The Task 1 holdout set and Task 2 February data have been used repeatedly during model development.
+- Neither the Task 1 0.9431 candidate nor the original 0.9428 model has a corresponding complete physics score. Historical FD/LWR results do not establish the physics performance of either model.
+- Ground truth for Task 4's S_od, S_dev, and S_attr is not public, so the complete score cannot be verified locally.
 
-[审计报告、训练结果与提交下载](experiments/submission_audit_20261102/README.md)
-复现入口
-- Task 1： [完整复现说明](experiments/task1/best_road_combination_20261026/reproduction/README_完整复现.md) · [发布权重复评分](experiments/task1/best_road_combination_20261026/reproduction/acceptance/published-full55-evaluation.json)。原模型历史记录为0.942828632692，发布权重实际复算为0.942828631970，两者相差约7.23e-10，成绩表采用复算值。代码和权重下载器保留原目录结构。
-- Task 2： [默认 horizon 方案](experiments/task2/best_overall_082723_horizon_20261031/README.md)。依赖的0.82639父模型、0.81796 Onset 和 R127 复现目录均已保留，R127 完整父链需从原 Release 下载。同一 horizon 模型在旧410窗口上的得分为0.772054927；另一个 [shadow 候选](experiments/task2/shadow_pending_dedup_20261031/README.md)在12月至2月去重后的1479窗口上得分为0.790893192093。这些结果采用不同评估范围，分别记录。
-- Task 3： [十方向 FD/LWR 代理结果](experiments/task3/ten_dir_fd_lwr_proxy.csv) · [Oscar 报告](docs/TASK3_Oscar_LightGBM_报告_CN.md)。报告中的单走廊三月 FD=0.992333 与十方向诊断范围不同，不直接排名。Task 3 使用 Task 1 的输出，无需额外预测文件。
-- Task 4： [实验与复现说明](experiments/task4/robust_odme_20261027/README.md) · [validation 基准分](experiments/task4/robust_odme_20261027/outputs/official_validation_link_score.csv) · [数据性质更正](experiments/task4/robust_odme_20261027/DATA_VALIDATION_CORRECTION.md)。默认提交继续使用冻结基准。v11 在人工 evaluation 上的综合得分0.707161892290仅作为研究记录，不能据此认定其在隐藏测试上更好。
+[Full Score Table (CSV)](scores/best-scores.csv) · [Machine-Readable JSON](scores/best-scores.json) · [Submission Instructions](SUBMISSION.md)
+
+## Latest Updates
+
+### 2026-11-02: New Local Candidate for Task 1
+
+Under the same evaluation covering 55 days and ten road directions, S_state improved from **0.942828632** to **0.943117149**. All ten directions improved, the daily gain interval was positive, and the accumulation-change MAE proxy decreased by **2.02%**.
+
+The new candidate has not been uploaded to Kaggle and has no corresponding new official overall score or complete physics score. The original default parent-model chain, Task 2, and the best Onset model remain unchanged. Using the new candidate requires an explicit `--bundle` argument.
+
+[Weights, Standalone Inference Entry Point, and Full Acceptance Results](experiments/task1/best_quality_spatial_094312_20261102/README.md)
+
+### 2026-11-02: Completed Audit of the 0.81 Overall Score and Submission Comparisons
+
+Added a Task 2 exporter matching the official submission template, completed four training runs, and introduced comparison configurations that allow task replacements to be controlled independently. No replacement model passed acceptance checks in this round, so the original models and default configuration were retained. No new official overall score is claimed.
+
+The report includes a downloadable submission file containing all **6,980,503 rows**.
+
+[Audit Report, Training Results, and Submission Files](experiments/submission_audit_20261102/README.md)
+
+## Reproducing Each Task
+
+### Task 1
+
+- [Full Reproduction Instructions](experiments/task1/best_road_combination_20261026/reproduction/README_完整复现.md)
+- [Re-evaluation of the Released Weights](experiments/task1/best_road_combination_20261026/reproduction/acceptance/published-full55-evaluation.json)
+- [0.9431 Candidate Details](experiments/task1/best_quality_spatial_094312_20261102/README.md)
+
+The original model's historical score was 0.942828632692. Re-evaluating the released weights produced 0.942828631970, a difference of approximately 7.23e-10. The score table uses the re-evaluated value. The code and weight downloader retain the original relative directory structure.
+
+### Task 2
+
+- [Default Horizon Configuration](experiments/task2/best_overall_082723_horizon_20261031/README.md)
+- [Shadow Candidate Details](experiments/task2/shadow_pending_dedup_20261031/README.md)
+
+The default configuration depends on the sibling 0.82639 parent model, 0.81796 Onset model, and R127 reproduction directory. The repository preserves the corresponding dependency tree. The complete R127 parent-model chain must be downloaded from the original Release.
+
+Results from different evaluation scopes are recorded separately:
+
+| Configuration | Evaluation Scope | Proxy Overall IoU |
+| --- | --- | ---: |
+| Default horizon | 367 February windows | 0.827225403 |
+| Same horizon model | Original 410-window set | 0.772054927 |
+| Shadow candidate | 1,479 deduplicated windows from December through February | 0.790893192093 |
+
+### Task 3
+
+- [FD/LWR Proxy Results Across Ten Directions](experiments/task3/ten_dir_fd_lwr_proxy.csv)
+- [Oscar's Report](docs/TASK3_Oscar_LightGBM_报告_CN.md)
+
+Task 3 directly uses Task 1 state outputs and requires no additional prediction file.
+
+The single-corridor March FD score of 0.992333 in the report uses a different evaluation scope from the holdout diagnostics across all ten directions, so the results are not ranked together. The historical best FD and LWR values come from different models and are not combined into a single configuration's score.
+
+### Task 4
+
+- [Full Experiments and Reproduction Instructions](experiments/task4/robust_odme_20261027/README.md)
+- [Validation Baseline Score](experiments/task4/robust_odme_20261027/outputs/official_validation_link_score.csv)
+- [Correction Regarding the Nature of the Data](experiments/task4/robust_odme_20261027/DATA_VALIDATION_CORRECTION.md)
+
+The default submission uses a frozen solver baseline equivalent to the official objective. The v11 composite score of 0.707161892290 on the artificial evaluation set is retained only as a research record; it does not establish better performance against hidden ground truth.
+
+## Repository Provenance
+
+This repository integrates selected files from the following branches of the original repository:
+
+- `main`
+- `oscar/task1-training-stack`
+- `task4-reproducible-odme-20261027`
+
+The original repository and its history were not modified. Imported files preserve authentic human commit history, upstream licenses, and in-file author attribution. The three members' GitHub identities have been standardized, and AI co-author trailers have been removed.
+
+[Provenance and Import Policy](provenance/history-import.json)
